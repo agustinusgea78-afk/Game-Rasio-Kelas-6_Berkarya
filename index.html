@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Petualangan Rasio: Sky & Earth - Matematika Kelas 6</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tone.js untuk efek suara tanpa file eksternal -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Google Fonts: Fredoka untuk kesan ceria & edukatif, Nunito untuk keterbacaan -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            overflow-x: hidden;
+            user-select: none;
+            background: linear-gradient(180deg, #38bdf8 0%, #bae6fd 55%, #86efac 85%, #4ade80 100%);
+            min-height: 100vh;
+        }
+
+        h1, h2, h3, .font-game {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* Animasi Awan Mengambang */
+        @keyframes floatCloud {
+            0%, 100% { transform: translateX(0px) translateY(0px); }
+            50% { transform: translateX(20px) translateY(-8px); }
+        }
+        .cloud-anim-1 { animation: floatCloud 7s ease-in-out infinite; }
+        .cloud-anim-2 { animation: floatCloud 9s ease-in-out infinite reverse; }
+
+        /* Animasi Pulau Melayang (Sky Island) */
+        @keyframes hoverIsland {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        .island-float { animation: hoverIsland 4s ease-in-out infinite; }
+
+        /* Efek Tombol 3D Arcade / Sky-Earth */
+        .btn-sky {
+            background: linear-gradient(180deg, #0ea5e9 0%, #0284c7 100%);
+            box-shadow: 0 6px 0 #0369a1, 0 10px 15px rgba(0,0,0,0.15);
+            transition: all 0.1s ease;
+        }
+        .btn-sky:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #0369a1, 0 4px 6px rgba(0,0,0,0.15);
+        }
+
+        .btn-earth {
+            background: linear-gradient(180deg, #22c55e 0%, #16a34a 100%);
+            box-shadow: 0 6px 0 #15803d, 0 10px 15px rgba(0,0,0,0.15);
+            transition: all 0.1s ease;
+        }
+        .btn-earth:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #15803d, 0 4px 6px rgba(0,0,0,0.15);
+        }
+
+        .btn-option {
+            background: #ffffff;
+            border: 3px solid #e2e8f0;
+            box-shadow: 0 5px 0 #cbd5e1;
+            transition: all 0.15s ease;
+        }
+        .btn-option:hover:not(:disabled) {
+            border-color: #38bdf8;
+            background: #f0f9ff;
+            transform: translateY(-2px);
+        }
+        .btn-option:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #cbd5e1;
+        }
+
+        /* Kartu Kaca Langit */
+        .sky-card {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(10px);
+            border: 4px solid #ffffff;
+            box-shadow: 0 15px 35px rgba(2, 132, 199, 0.2), 0 5px 0 #bae6fd;
+        }
+
+        /* Animasi Getar saat salah */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+        .shake-anim { animation: shake 0.35s ease-in-out; }
+
+        /* Animasi Pop saat benar */
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.06); }
+            100% { transform: scale(1); }
+        }
+        .pop-anim { animation: pop 0.35s ease-out; }
+    </style>
+</head>
+<body class="relative flex flex-col justify-between text-slate-800">
+
+    <!-- Dekorasi Langit (Matahari & Awan SVG) -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+        <!-- Matahari -->
+        <svg class="absolute top-6 right-8 w-24 h-24 md:w-32 md:h-32 text-amber-300 opacity-90" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="28" fill="#fde047" />
+            <circle cx="50" cy="50" r="22" fill="#facc15" />
+            <g stroke="#fde047" stroke-width="4" stroke-linecap="round">
+                <line x1="50" y1="8" x2="50" y2="16" />
+                <line x1="50" y1="84" x2="50" y2="92" />
+                <line x1="8" y1="50" x2="16" y2="50" />
+                <line x1="84" y1="50" x2="92" y2="50" />
+                <line x1="20" y1="20" x2="26" y2="26" />
+                <line x1="74" y1="74" x2="80" y2="80" />
+                <line x1="80" y1="20" x2="74" y2="26" />
+                <line x1="26" y1="74" x2="20" y2="80" />
+            </g>
+        </svg>
+
+        <!-- Awan Kiri Atas -->
+        <svg class="cloud-anim-1 absolute top-12 left-4 md:left-16 w-36 md:w-48 opacity-85" viewBox="0 0 200 80">
+            <path d="M40,65 Q20,65 20,48 Q20,33 36,31 Q42,12 65,12 Q86,12 94,28 Q105,22 118,26 Q135,20 148,34 Q165,36 165,50 Q165,65 145,65 Z" fill="#ffffff"/>
+        </svg>
+
+        <!-- Awan Kanan Tengah -->
+        <svg class="cloud-anim-2 absolute top-44 right-6 md:right-24 w-32 md:w-44 opacity-80" viewBox="0 0 200 80">
+            <path d="M40,65 Q20,65 20,48 Q20,33 36,31 Q42,12 65,12 Q86,12 94,28 Q105,22 118,26 Q135,20 148,34 Q165,36 165,50 Q165,65 145,65 Z" fill="#ffffff"/>
+        </svg>
+    </div>
+
+    <!-- Header / Top Bar -->
+    <header class="relative z-10 w-full max-w-4xl mx-auto px-4 pt-4 flex items-center justify-between">
+        <div class="flex items-center gap-2 bg-white/90 px-4 py-2 rounded-2xl shadow-sm border-2 border-sky-200">
+            <span class="text-2xl">🌍</span>
+            <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-sky-600 block">Matematika Kelas 6</span>
+                <span class="font-game font-bold text-slate-800 text-sm md:text-base">Sky & Earth: Rasio</span>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <!-- Tombol Bantuan Rumus -->
+            <button id="btn-hint-modal" onclick="toggleFormulaModal(true)" class="bg-amber-400 hover:bg-amber-300 text-amber-950 font-game font-bold px-3 py-2 rounded-xl shadow border-b-4 border-amber-600 text-sm flex items-center gap-1 transition active:translate-y-1">
+                <span>📖</span> <span class="hidden sm:inline">Catatan Rasio</span>
+            </button>
+            <!-- Tombol Suara -->
+            <button id="btn-sound" onclick="toggleSound()" class="bg-white/90 hover:bg-white text-slate-700 p-2 rounded-xl shadow border-2 border-sky-200 transition" title="Suara">
+                🔊
+            </button>
+        </div>
+    </header>
+
+    <!-- Kontainer Utama -->
+    <main class="relative z-10 flex-grow flex items-center justify-center p-4 my-2">
+        
+        <!-- 1. LAYAR MULAI (START SCREEN) -->
+        <section id="screen-start" class="sky-card w-full max-w-xl rounded-3xl p-6 md:p-8 text-center">
+            <!-- Ilustrasi Pulau Melayang Sky & Earth -->
+            <div class="island-float mx-auto w-44 h-36 mb-4 flex items-center justify-center">
+                <svg viewBox="0 0 220 180" class="w-full h-full drop-shadow-lg">
+                    <!-- Tanah Bawah Pulau (Earth) -->
+                    <polygon points="45,95 175,95 145,150 110,168 75,150" fill="#92400e" />
+                    <polygon points="110,95 175,95 145,150 110,168" fill="#78350f" />
+                    <!-- Rumput Hijau Atas -->
+                    <rect x="38" y="82" width="144" height="18" rx="9" fill="#22c55e" />
+                    <rect x="38" y="82" width="144" height="8" rx="4" fill="#4ade80" />
+                    <!-- Pohon -->
+                    <rect x="72" y="55" width="8" height="28" fill="#78350f" />
+                    <circle cx="76" cy="48" r="18" fill="#16a34a" />
+                    <circle cx="68" cy="52" r="12" fill="#22c55e" />
+                    <!-- Kastil / Menara Langit -->
+                    <rect x="115" y="46" width="32" height="36" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2" />
+                    <polygon points="111,46 131,22 151,46" fill="#0284c7" />
+                    <rect x="127" y="64" width="8" height="18" rx="4" fill="#38bdf8" />
+                    <!-- Air Terjun Kecil -->
+                    <path d="M162,92 Q170,92 170,115 L170,155" stroke="#38bdf8" stroke-width="6" stroke-linecap="round" fill="none" opacity="0.8" />
+                </svg>
+            </div>
+
+            <span class="inline-block bg-sky-100 text-sky-700 font-bold text-xs px-3 py-1 rounded-full mb-2 border border-sky-300">
+                KURIKULUM MERDEKA • KELAS 6 SD
+            </span>
+            <h1 class="text-3xl md:text-4xl font-extrabold text-slate-800 mb-2">
+                Penjelajah Pulau <span class="text-sky-600">Rasio</span>
+            </h1>
+            <p class="text-slate-600 text-sm md:text-base mb-6 leading-relaxed">
+                Bantu penjaga langit dan bumi menyeimbangkan ekosistem pulau melayang dengan memecahkan tantangan <strong>Perbandingan (Rasio)</strong>!
+            </p>
+
+            <!-- Pilih Tingkat Kesulitan / Mode -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6 text-left">
+                <div class="bg-sky-50 border-2 border-sky-200 p-3 rounded-2xl">
+                    <div class="font-game font-bold text-sky-800 flex items-center gap-2">
+                        <span>☁️</span> 10 Misi Pulau
+                    </div>
+                    <p class="text-xs text-slate-600 mt-1">Rasio sederhana, rasio senilai, dan soal cerita sehari-hari.</p>
+                </div>
+                <div class="bg-emerald-50 border-2 border-emerald-200 p-3 rounded-2xl">
+                    <div class="font-game font-bold text-emerald-800 flex items-center gap-2">
+                        <span>🌱</span> Visual Interaktif
+                    </div>
+                    <p class="text-xs text-slate-600 mt-1">Dilengkapi ilustrasi objek dan pembahasan langkah demi langkah.</p>
+                </div>
+            </div>
+
+            <button onclick="startGame()" class="btn-earth w-full py-4 rounded-2xl text-white font-game font-bold text-xl tracking-wide cursor-pointer">
+                MULAI PETUALANGAN 🚀
+            </button>
+        </section>
+
+        <!-- 2. LAYAR PERMAINAN (GAMEPLAY SCREEN) -->
+        <section id="screen-game" class="hidden w-full max-w-2xl">
+            <!-- Status Bar: Progress, Nyawa, Skor -->
+            <div class="bg-white/90 backdrop-blur rounded-2xl p-3 mb-4 shadow-md border-2 border-white flex flex-wrap items-center justify-between gap-2">
+                <!-- Nyawa (Hearts) -->
+                <div class="flex items-center gap-1 bg-rose-50 px-3 py-1.5 rounded-xl border border-rose-200" id="lives-container">
+                    <span class="text-lg">❤️</span>
+                    <span class="text-lg">❤️</span>
+                    <span class="text-lg">❤️</span>
+                </div>
+
+                <!-- Progress Pulau -->
+                <div class="flex-grow max-w-xs mx-2">
+                    <div class="flex justify-between text-xs font-bold text-slate-600 mb-1">
+                        <span>Pulau <span id="q-current">1</span> / <span id="q-total">10</span></span>
+                        <span id="q-category" class="text-sky-600">Rasio Dasar</span>
+                    </div>
+                    <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden p-0.5">
+                        <div id="progress-bar" class="h-full bg-gradient-to-r from-sky-400 to-emerald-500 rounded-full transition-all duration-500" style="width: 10%;"></div>
+                    </div>
+                </div>
+
+                <!-- Skor -->
+                <div class="bg-amber-50 px-3 py-1.5 rounded-xl border border-amber-200 flex items-center gap-1.5">
+                    <span class="text-lg">⭐</span>
+                    <span id="score-display" class="font-game font-bold text-amber-700 text-lg">0</span>
+                </div>
+            </div>
+
+            <!-- Kartu Soal Utama -->
+            <div id="question-card" class="sky-card rounded-3xl p-5 md:p-7 relative">
+                <!-- Lencana Pulau -->
+                <div class="flex items-center justify-between mb-3">
+                    <span id="island-badge" class="bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-bold px-3 py-1 rounded-full">
+                        🏝️ Pulau Awan Hijau
+                    </span>
+                    <span class="text-xs font-bold text-slate-400">Pilih jawaban yang paling tepat</span>
+                </div>
+
+                <!-- Area Visualisasi Rasio (Objek Emoji/SVG untuk membantu pemahaman siswa) -->
+                <div id="visual-box" class="bg-gradient-to-b from-sky-50 to-emerald-50 border-2 border-dashed border-sky-200 rounded-2xl p-4 mb-4 flex flex-col items-center justify-center min-h-[100px]">
+                    <!-- Diisi dinamis oleh JS -->
+                </div>
+
+                <!-- Teks Pertanyaan -->
+                <h2 id="question-text" class="text-lg md:text-xl font-extrabold text-slate-800 mb-5 leading-snug">
+                    Memuat pertanyaan...
+                </h2>
+
+                <!-- Pilihan Jawaban (Grid 2x2) -->
+                <div id="options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <!-- Tombol opsi diisi oleh JS -->
+                </div>
+
+                <!-- Kotak Umpan Balik & Pembahasan (Muncul setelah menjawab) -->
+                <div id="feedback-box" class="hidden mt-5 p-4 rounded-2xl border-2 transition-all">
+                    <div class="flex items-start gap-3">
+                        <div id="feedback-icon" class="text-3xl">🎉</div>
+                        <div class="flex-grow">
+                            <h3 id="feedback-title" class="font-game font-bold text-lg">Hebat! Jawaban Benar!</h3>
+                            <p id="feedback-explanation" class="text-sm mt-1 leading-relaxed"></p>
+                        </div>
+                    </div>
+                    <button id="btn-next" onclick="nextQuestion()" class="btn-sky w-full mt-4 py-3 rounded-xl text-white font-game font-bold text-base cursor-pointer">
+                        Lanjut ke Pulau Berikutnya ➔
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. LAYAR AKHIR (RESULT SCREEN) -->
+        <section id="screen-result" class="hidden sky-card w-full max-w-lg rounded-3xl p-6 md:p-8 text-center">
+            <div id="result-emoji" class="text-6xl mb-3">🏆</div>
+            <h2 id="result-title" class="text-3xl font-extrabold text-slate-800 mb-1">Petualangan Selesai!</h2>
+            <p id="result-subtitle" class="text-slate-600 text-sm mb-6">Kamu telah menjaga keseimbangan Sky & Earth!</p>
+
+            <!-- Ringkasan Statistik -->
+            <div class="bg-gradient-to-br from-sky-50 to-emerald-50 border-2 border-sky-200 rounded-2xl p-5 mb-6">
+                <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Total Skor Kamu</div>
+                <div id="final-score" class="font-game text-5xl font-extrabold text-sky-600 mb-4">100</div>
+                
+                <div class="grid grid-cols-2 gap-3 text-sm">
+                    <div class="bg-white p-3 rounded-xl border border-slate-200">
+                        <span class="block text-slate-500 text-xs">Jawaban Benar</span>
+                        <span id="final-correct" class="font-game font-bold text-emerald-600 text-lg">8 / 10</span>
+                    </div>
+                    <div class="bg-white p-3 rounded-xl border border-slate-200">
+                        <span class="block text-slate-500 text-xs">Predikat</span>
+                        <span id="final-rank" class="font-game font-bold text-amber-600 text-lg">Master Rasio</span>
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="startGame()" class="btn-earth w-full py-4 rounded-2xl text-white font-game font-bold text-lg cursor-pointer">
+                MAIN LAGI 🔄
+            </button>
+        </section>
+
+    </main>
+
+    <!-- Dekorasi Bumi / Tanah Hijau di Bagian Bawah Layar (Earth Base) -->
+    <footer class="relative z-0 w-full pointer-events-none mt-4">
+        <svg viewBox="0 0 1440 110" class="w-full h-14 md:h-20 block" preserveAspectRatio="none">
+            <!-- Bukit Belakang -->
+            <path d="M0,45 Q360,5 720,45 T1440,35 L1440,110 L0,110 Z" fill="#4ade80" />
+            <!-- Bukit Depan -->
+            <path d="M0,65 Q420,95 880,55 T1440,70 L1440,110 L0,110 Z" fill="#22c55e" />
+            <!-- Lapisan Tanah Cokelat -->
+            <rect x="0" y="92" width="1440" height="20" fill="#78350f" />
+        </svg>
+    </footer>
+
+    <!-- Modal Catatan Rumus Rasio Kelas 6 -->
+    <div id="formula-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 border-4 border-amber-300 shadow-2xl relative">
+            <button onclick="toggleFormulaModal(false)" class="absolute top-4 right-4 bg-slate-100 hover:bg-slate-200 w-8 h-8 rounded-full font-bold text-slate-600">✕</button>
+            <div class="flex items-center gap-2 mb-3">
+                <span class="text-2xl">📘</span>
+                <h3 class="font-game text-xl font-bold text-slate-800">Buku Saku Rasio Kelas 6</h3>
+            </div>
+            <div class="space-y-3 text-sm text-slate-700">
+                <div class="bg-sky-50 p-3 rounded-xl border border-sky-200">
+                    <strong class="text-sky-800 block mb-1">1. Apa itu Rasio?</strong>
+                    Rasio adalah perbandingan dua besaran atau lebih yang sejenis. Ditulis <strong>a : b</strong> (dibaca <em>a berbanding b</em>).
+                </div>
+                <div class="bg-emerald-50 p-3 rounded-xl border border-emerald-200">
+                    <strong class="text-emerald-800 block mb-1">2. Menyederhanakan Rasio</strong>
+                    Bagi kedua bilangan dengan <strong>FPB</strong>-nya.<br>
+                    Contoh: <strong>6 : 9</strong> (sama-sama dibagi 3) = <strong>2 : 3</strong>.
+                </div>
+                <div class="bg-amber-50 p-3 rounded-xl border border-amber-200">
+                    <strong class="text-amber-800 block mb-1">3. Rasio Senilai</strong>
+                    Kalikan atau bagi kedua angka dengan bilangan yang sama.<br>
+                    Contoh: <strong>1 : 4</strong> senilai dengan <strong>2 : 8</strong> (dikali 2).
+                </div>
+            </div>
+            <button onclick="toggleFormulaModal(false)" class="btn-sky w-full mt-5 py-2.5 rounded-xl text-white font-game font-bold">
+                Mengerti! 👍
+            </button>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * BANK SOAL MATEMATIKA KELAS 6 SD: TOPIK RASIO
+         * Mencakup:
+         * 1. Menentukan rasio dari gambar/kumpulan benda
+         * 2. Menyederhanakan rasio (menggunakan FPB)
+         * 3. Rasio senilai
+         * 4. Pemecahan masalah rasio (soal cerita)
+         */
+        const allQuestions = [
+            {
+                island: "🏝️ Pulau Bibit Pohon",
+                category: "Konsep Dasar Rasio",
+                visualHTML: `
+                    <div class="flex flex-wrap items-center justify-center gap-4 text-center">
+                        <div class="bg-white px-3 py-2 rounded-xl shadow-sm border border-emerald-200">
+                            <div class="text-2xl tracking-widest">🌲🌲🌲</div>
+                            <span class="text-xs font-bold text-emerald-700">3 Pohon Cemara</span>
+                        </div>
+                        <span class="font-game font-bold text-slate-400 text-lg">VS</span>
+                        <div class="bg-white px-3 py-2 rounded-xl shadow-sm border border-sky-200">
+                            <div class="text-2xl tracking-widest">☁️☁️☁️☁️☁️</div>
+                            <span class="text-xs font-bold text-sky-700">5 Awan Putih</span>
+                        </div>
+                    </div>
+                `,
+                question: "Di Pulau Bibit terdapat 3 pohon cemara dan 5 awan putih di atasnya. Berapakah rasio banyak pohon cemara terhadap awan putih?",
+                options: ["5 : 3", "3 : 5", "3 : 8", "5 : 8"],
+                correct: 1,
+                explanation: "Urutan penulisan rasio harus sesuai pertanyaan: Pohon cemara (3) berbanding Awan putih (5), sehingga ditulis 3 : 5."
+            },
+            {
+                island: "🏞️ Lembah Kristal Langit",
+                category: "Menyederhanakan Rasio",
+                visualHTML: `
+                    <div class="flex items-center justify-center gap-4">
+                        <div class="bg-white px-4 py-2 rounded-xl border border-sky-200 text-center">
+                            <div class="text-xl">💎 × 8</div>
+                            <span class="text-xs text-slate-500 font-bold">Kristal Biru</span>
+                        </div>
+                        <div class="bg-white px-4 py-2 rounded-xl border border-amber-200 text-center">
+                            <div class="text-xl">🪙 × 12</div>
+                            <span class="text-xs text-slate-500 font-bold">Koin Emas</span>
+                        </div>
+                    </div>
+                `,
+                question: "Penjaga lembah mengumpulkan 8 kristal biru dan 12 koin emas. Bentuk paling sederhana dari rasio kristal biru terhadap koin emas adalah...",
+                options: ["4 : 6", "3 : 2", "2 : 3", "1 : 2"],
+                correct: 2,
+                explanation: "Rasio awal adalah 8 : 12. FPB dari 8 dan 12 adalah 4. Bagi kedua bilangan dengan 4: (8 ÷ 4) : (12 ÷ 4) = 2 : 3."
+            },
+            {
+                island: "🚜 Ladang Awan Subur",
+                category: "Rasio Senilai",
+                visualHTML: `
+                    <div class="text-center">
+                        <div class="inline-flex items-center gap-2 bg-white px-4 py-2 rounded-xl border border-emerald-200 font-game text-lg">
+                            <span>🥕 2 : 5 💧</span>
+                            <span class="text-slate-400">=</span>
+                            <span class="text-sky-600">🥕 6 : ? 💧</span>
+                        </div>
+                    </div>
+                `,
+                question: "Untuk menyiram 2 petak wortel langit dibutuhkan 5 ember air embun. Jika petani memiliki 6 petak wortel, berapa ember air embun yang dibutuhkan?",
+                options: ["10 ember", "12 ember", "15 ember", "20 ember"],
+                correct: 2,
+                explanation: "Petak wortel bertambah dari 2 menjadi 6 (dikali 3). Maka ember air juga dikali 3: 5 × 3 = 15 ember."
+            },
+            {
+                island: "🦅 Puncak Burung Angin",
+                category: "Rasio Bagian ke Keseluruhan",
+                visualHTML: `
+                    <div class="flex items-center justify-center gap-3">
+                        <div class="bg-white px-3 py-2 rounded-xl border border-sky-200 text-center">
+                            <div class="text-xl">🦅🦅🦅🦅</div>
+                            <span class="text-xs font-bold text-sky-700">4 Elang Langit</span>
+                        </div>
+                        <div class="bg-white px-3 py-2 rounded-xl border border-emerald-200 text-center">
+                            <div class="text-xl">🐢🐢🐢🐢🐢🐢</div>
+                            <span class="text-xs font-bold text-emerald-700">6 Kura-kura Bumi</span>
+                        </div>
+                    </div>
+                `,
+                question: "Di suaka alam terdapat 4 elang langit dan 6 kura-kura bumi. Berapa rasio banyak elang langit terhadap SELURUH hewan yang ada?",
+                options: ["4 : 6", "2 : 3", "2 : 5", "3 : 5"],
+                correct: 2,
+                explanation: "Total seluruh hewan = 4 + 6 = 10 ekor. Rasio elang terhadap seluruh hewan = 4 : 10. Disederhanakan (dibagi 2) menjadi 2 : 5."
+            },
+            {
+                island: "🧪 Menara Ramuan Bumi",
+                category: "Soal Cerita Rasio",
+                visualHTML: `
+                    <div class="flex items-center justify-center gap-3 font-game">
+                        <span class="bg-emerald-100 text-emerald-800 px-3 py-1.5 rounded-xl border border-emerald-300">🌿 Daun Mint : 🍯 Madu = 3 : 4</span>
+                    </div>
+                `,
+                question: "Resep ramuan penyegar pulau membutuhkan daun mint dan madu dengan rasio 3 : 4. Jika digunakan 12 sendok madu, berapa lembar daun mint yang diperlukan?",
+                options: ["6 lembar", "8 lembar", "9 lembar", "16 lembar"],
+                correct: 2,
+                explanation: "Rasio Madu adalah 4 bagian = 12 sendok (artinya 1 bagian = 12 ÷ 4 = 3). Maka Daun Mint (3 bagian) = 3 × 3 = 9 lembar."
+            },
+            {
+                island: "⏱️ Jembatan Waktu Langit",
+                category: "Menyamakan Satuan",
+                visualHTML: `
+                    <div class="flex items-center justify-center gap-4 text-sm font-bold">
+                        <span class="bg-white px-3 py-2 rounded-xl border border-sky-200">⏳ 30 Menit</span>
+                        <span>berbanding</span>
+                        <span class="bg-white px-3 py-2 rounded-xl border border-amber-200">🕐 2 Jam</span>
+                    </div>
+                `,
+                question: "Waktu tempuh perahu awan adalah 30 menit, sedangkan kereta bumi adalah 2 jam. Rasio waktu tempuh perahu awan terhadap kereta bumi adalah...",
+                options: ["15 : 1", "1 : 4", "30 : 2", "1 : 2"],
+                correct: 1,
+                explanation: "Samakan satuan menjadi menit! 2 jam = 2 × 60 = 120 menit. Jadi rasionya 30 : 120. Bagi kedua angka dengan 30 menjadi 1 : 4."
+            },
+            {
+                island: "🌸 Taman Bunga Pelangi",
+                category: "Menentukan Jumlah dari Rasio",
+                visualHTML: `
+                    <div class="text-center font-game text-sm">
+                        <div class="bg-white inline-block px-4 py-2 rounded-xl border border-pink-200">
+                            🌷 Tulip : 🌻 Matahari = <strong>2 : 3</strong> <br>
+                            <span class="text-slate-500 text-xs">Jumlah seluruh bunga = 25 tangkai</span>
+                        </div>
+                    </div>
+                `,
+                question: "Rasio bunga tulip dan bunga matahari di taman adalah 2 : 3. Jika jumlah seluruh bunga ada 25 tangkai, berapa banyak bunga matahari?",
+                options: ["10 tangkai", "12 tangkai", "15 tangkai", "20 tangkai"],
+                correct: 2,
+                explanation: "Jumlah perbandingan = 2 + 3 = 5 bagian. Nilai 1 bagian = 25 ÷ 5 = 5 tangkai. Bunga matahari = 3 × 5 = 15 tangkai."
+            },
+            {
+                island: "🧱 Benteng Batu Awan",
+                category: "Menyederhanakan Rasio",
+                visualHTML: `
+                    <div class="flex items-center justify-center gap-3 font-game text-lg">
+                        <span class="bg-white px-4 py-2 rounded-xl border border-slate-200">24 : 36</span>
+                        <span>➔</span>
+                        <span class="bg-sky-100 text-sky-800 px-4 py-2 rounded-xl border border-sky-300">? : ?</span>
+                    </div>
+                `,
+                question: "Untuk membangun jembatan antar pulau dibutuhkan 24 balok awan dan 36 batu bumi. Bentuk paling sederhana dari rasio 24 : 36 adalah...",
+                options: ["4 : 6", "6 : 9", "2 : 3", "3 : 4"],
+                correct: 2,
+                explanation: "FPB dari 24 dan 36 adalah 12. Bagi kedua bilangan dengan 12: (24 ÷ 12) : (36 ÷ 12) = 2 : 3."
+            },
+            {
+                island: "🍎 Kebun Buah Melayang",
+                category: "Selisih dalam Rasio",
+                visualHTML: `
+                    <div class="text-center text-sm font-bold">
+                        <span class="bg-white px-3 py-2 rounded-xl border border-rose-200 inline-block">
+                            🍎 Apel : 🍊 Jeruk = 5 : 2 <br>
+                            <span class="text-rose-600 text-xs">Selisih buah = 18 buah</span>
+                        </span>
+                    </div>
+                `,
+                question: "Rasio panen apel dan jeruk adalah 5 : 2. Jika selisih banyak apel dan jeruk adalah 18 buah, berapa banyak buah apel yang dipanen?",
+                options: ["12 buah", "24 buah", "30 buah", "42 buah"],
+                correct: 2,
+                explanation: "Selisih perbandingan = 5 - 2 = 3 bagian. Karena selisihnya 18, maka 1 bagian = 18 ÷ 3 = 6 buah. Banyak apel = 5 × 6 = 30 buah."
+            },
+            {
+                island: "🏰 Istana Raja Langit & Bumi",
+                category: "Tantangan Akhir Rasio",
+                visualHTML: `
+                    <div class="flex flex-wrap justify-center gap-2 text-xs font-bold">
+                        <span class="bg-sky-100 text-sky-800 px-3 py-1.5 rounded-lg">1 Kotak Bintang = 15 Butir</span>
+                        <span class="bg-emerald-100 text-emerald-800 px-3 py-1.5 rounded-lg">1 Kantong Tanah = 25 Butir</span>
+                    </div>
+                `,
+                question: "Penjaga istana mencampur 2 kotak bintang langit (isi 15/kotak) dengan 1 kantong tanah ajaib (isi 25). Rasio banyak butir bintang terhadap tanah ajaib adalah...",
+                options: ["3 : 5", "6 : 5", "2 : 1", "5 : 6"],
+                correct: 1,
+                explanation: "Total butir bintang = 2 × 15 = 30 butir. Butir tanah = 25 butir. Rasio = 30 : 25. Disederhanakan (dibagi 5) menjadi 6 : 5."
+            }
+        ];
+
+        // State Permainan
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let lives = 3;
+        let correctAnswers = 0;
+        let soundEnabled = true;
+        let isAnswered = false;
+
+        // Sistem Audio dengan Tone.js (Sintesis suara lembut tanpa file eksternal)
+        let synth = null;
+        function initAudio() {
+            if (!synth && typeof Tone !== 'undefined') {
+                synth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: "triangle" },
+                    envelope: { attack: 0.02, decay: 0.1, sustain: 0.1, release: 0.4 }
+                }).toDestination();
+                synth.volume.value = -8;
+            }
+        }
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                if (Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                if (!synth) return;
+
+                if (type === 'correct') {
+                    synth.triggerAttackRelease(["C5", "E5", "G5"], "8n");
+                } else if (type === 'wrong') {
+                    synth.triggerAttackRelease(["A3", "Eb3"], "4n");
+                } else if (type === 'click') {
+                    synth.triggerAttackRelease("G4", "32n");
+                } else if (type === 'win') {
+                    const now = Tone.now();
+                    synth.triggerAttackRelease("C5", "8n", now);
+                    synth.triggerAttackRelease("E5", "8n", now + 0.12);
+                    synth.triggerAttackRelease("G5", "8n", now + 0.24);
+                    synth.triggerAttackRelease("C6", "4n", now + 0.36);
+                }
+            } catch (e) {
+                console.warn("Audio tidak dapat diputar:", e);
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('btn-sound').textContent = soundEnabled ? '🔊' : '🔇';
+        }
+
+        function toggleFormulaModal(show) {
+            playSound('click');
+            const modal = document.getElementById('formula-modal');
+            if (show) {
+                modal.classList.remove('hidden');
+            } else {
+                modal.classList.add('hidden');
+            }
+        }
+
+        // Memulai Permainan
+        function startGame() {
+            playSound('click');
+            currentQuestionIndex = 0;
+            score = 0;
+            lives = 3;
+            correctAnswers = 0;
+            isAnswered = false;
+
+            document.getElementById('screen-start').classList.add('hidden');
+            document.getElementById('screen-result').classList.add('hidden');
+            document.getElementById('screen-game').classList.remove('hidden');
+
+            document.getElementById('q-total').textContent = allQuestions.length;
+            updateHeaderStats();
+            loadQuestion();
+        }
+
+        // Memperbarui Tampilan Skor, Nyawa, dan Progress
+        function updateHeaderStats() {
+            document.getElementById('score-display').textContent = score;
+            document.getElementById('q-current').textContent = currentQuestionIndex + 1;
+            
+            const progressPercent = ((currentQuestionIndex) / allQuestions.length) * 100;
+            document.getElementById('progress-bar').style.width = `${progressPercent}%`;
+
+            // Render Nyawa
+            const livesContainer = document.getElementById('lives-container');
+            livesContainer.innerHTML = '';
+            for (let i = 0; i < 3; i++) {
+                const heart = document.createElement('span');
+                heart.className = 'text-lg transition-transform duration-300';
+                heart.textContent = i < lives ? '❤️' : '🤍';
+                livesContainer.appendChild(heart);
+            }
+        }
+
+        // Memuat Soal ke Layar
+        function loadQuestion() {
+            isAnswered = false;
+            const qData = allQuestions[currentQuestionIndex];
+            const card = document.getElementById('question-card');
+            card.classList.remove('shake-anim', 'pop-anim');
+
+            document.getElementById('island-badge').textContent = qData.island;
+            document.getElementById('q-category').textContent = qData.category;
+            document.getElementById('visual-box').innerHTML = qData.visualHTML;
+            document.getElementById('question-text').textContent = qData.question;
+
+            // Sembunyikan feedback box
+            const feedbackBox = document.getElementById('feedback-box');
+            feedbackBox.classList.add('hidden');
+
+            // Render Pilihan Jawaban
+            const optionsGrid = document.getElementById('options-grid');
+            optionsGrid.innerHTML = '';
+
+            const letters = ['A', 'B', 'C', 'D'];
+            qData.options.forEach((optText, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'btn-option w-full p-4 rounded-2xl text-left flex items-center gap-3 font-bold text-slate-700 cursor-pointer';
+                btn.innerHTML = `
+                    <span class="w-8 h-8 rounded-xl bg-sky-100 text-sky-700 font-game flex items-center justify-center shrink-0 border border-sky-200">${letters[idx]}</span>
+                    <span class="text-base md:text-lg">${optText}</span>
+                `;
+                btn.onclick = () => checkAnswer(idx, btn);
+                optionsGrid.appendChild(btn);
+            });
+        }
+
+        // Memeriksa Jawaban Pemain
+        function checkAnswer(selectedIndex, selectedBtn) {
+            if (isAnswered) return;
+            isAnswered = true;
+
+            const qData = allQuestions[currentQuestionIndex];
+            const allButtons = document.querySelectorAll('#options-grid button');
+            const feedbackBox = document.getElementById('feedback-box');
+            const feedbackIcon = document.getElementById('feedback-icon');
+            const feedbackTitle = document.getElementById('feedback-title');
+            const feedbackExp = document.getElementById('feedback-explanation');
+            const card = document.getElementById('question-card');
+
+            // Nonaktifkan semua tombol opsi
+            allButtons.forEach((btn, idx) => {
+                btn.disabled = true;
+                if (idx === qData.correct) {
+                    btn.classList.remove('btn-option');
+                    btn.classList.add('bg-emerald-500', 'text-white', 'border-4', 'border-emerald-600', 'shadow-md');
+                    btn.querySelector('span:first-child').classList.replace('bg-sky-100', 'bg-white');
+                    btn.querySelector('span:first-child').classList.replace('text-sky-700', 'text-emerald-600');
+                }
+            });
+
+            if (selectedIndex === qData.correct) {
+                // Jawaban Benar
+                playSound('correct');
+                score += 10;
+                correctAnswers++;
+                card.classList.add('pop-anim');
+
+                feedbackBox.className = 'mt-5 p-4 rounded-2xl border-2 bg-emerald-50 border-emerald-300 text-emerald-950 block';
+                feedbackIcon.textContent = '🌟';
+                feedbackTitle.textContent = 'Luar Biasa! Jawabanmu Tepat!';
+                feedbackTitle.className = 'font-game font-bold text-lg text-emerald-700';
+            } else {
+                // Jawaban Salah
+                playSound('wrong');
+                lives--;
+                card.classList.add('shake-anim');
+
+                selectedBtn.classList.remove('btn-option');
+                selectedBtn.classList.add('bg-rose-500', 'text-white', 'border-4', 'border-rose-600');
+                selectedBtn.querySelector('span:first-child').classList.replace('bg-sky-100', 'bg-white');
+                selectedBtn.querySelector('span:first-child').classList.replace('text-sky-700', 'text-rose-600');
+
+                feedbackBox.className = 'mt-5 p-4 rounded-2xl border-2 bg-rose-50 border-rose-300 text-rose-950 block';
+                feedbackIcon.textContent = '💡';
+                feedbackTitle.textContent = 'Ups, Kurang Tepat! Mari Belajar:';
+                feedbackTitle.className = 'font-game font-bold text-lg text-rose-700';
+            }
+
+            feedbackExp.textContent = qData.explanation;
+            updateHeaderStats();
+
+            // Ubah teks tombol lanjut jika soal terakhir atau nyawa habis
+            const btnNext = document.getElementById('btn-next');
+            if (lives <= 0) {
+                btnNext.textContent = 'Lihat Hasil Petualangan 🏁';
+            } else if (currentQuestionIndex === allQuestions.length - 1) {
+                btnNext.textContent = 'Selesaikan Misi 🏆';
+            } else {
+                btnNext.textContent = 'Lanjut ke Pulau Berikutnya ➔';
+            }
+        }
+
+        // Lanjut ke Soal Berikutnya atau Layar Akhir
+        function nextQuestion() {
+            playSound('click');
+            if (lives <= 0 || currentQuestionIndex >= allQuestions.length - 1) {
+                showResultScreen();
+            } else {
+                currentQuestionIndex++;
+                updateHeaderStats();
+                loadQuestion();
+            }
+        }
+
+        // Menampilkan Layar Hasil Akhir
+        function showResultScreen() {
+            document.getElementById('progress-bar').style.width = '100%';
+            document.getElementById('screen-game').classList.add('hidden');
+            document.getElementById('screen-result').classList.remove('hidden');
+
+            document.getElementById('final-score').textContent = score;
+            document.getElementById('final-correct').textContent = `${correctAnswers} / ${allQuestions.length}`;
+
+            const resultEmoji = document.getElementById('result-emoji');
+            const resultTitle = document.getElementById('result-title');
+            const resultSubtitle = document.getElementById('result-subtitle');
+            const finalRank = document.getElementById('final-rank');
+
+            if (score >= 80) {
+                playSound('win');
+                resultEmoji.textContent = '🏆';
+                resultTitle.textContent = 'Penjaga Agung Sky & Earth!';
+                resultSubtitle.textContent = 'Penguasaan materi Rasio Kelas 6 milikmu sangat luar biasa!';
+                finalRank.textContent = 'Master Rasio ⭐⭐⭐';
+            } else if (score >= 50) {
+                playSound('win');
+                resultEmoji.textContent = '🌟';
+                resultTitle.textContent = 'Penjelajah Hebat!';
+                resultSubtitle.textContent = 'Kamu sudah memahami dasar rasio dengan baik. Terus berlatih ya!';
+                finalRank.textContent = 'Ksatria Langit ⭐⭐';
+            } else {
+                resultEmoji.textContent = '🌱';
+                resultTitle.textContent = 'Jangan Menyerah!';
+                resultSubtitle.textContent = 'Baca kembali Buku Saku Rasio dan coba jelajahi pulaunya lagi!';
+                finalRank.textContent = 'Pemula Bumi ⭐';
+            }
+        }
+    </script>
+</body>
+</html>
